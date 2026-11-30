@@ -4,6 +4,7 @@ use mini_netbox ;
 create table sites(
     id int primary key auto_increment,
     name varchar(100) not null unique,
+<<<<<<< Updated upstream
     slug varchar(50) not null unique,
     unique (name,slug)
 ) engine=InnoDB;
@@ -32,6 +33,22 @@ create table manufacturer(
     slug varchar(50) not null
 )
 
+=======
+    city varchar(100) not null
+) engine=InnoDB;
+
+create table devices(
+    id int primary key auto_increment,
+    site_id int not null,
+    hostname varchar(100) not null,
+    device_type varchar(100) not null,
+    status varchar(50) not null,
+    unique (site_id, hostname),
+    unique (id,site_id),
+    foreign key (site_id) references sites(id)
+) engine=InnoDB;
+
+>>>>>>> Stashed changes
 create table vlans(
     id int primary key auto_increment,
     site_id int not null,
