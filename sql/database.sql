@@ -37,9 +37,8 @@ create table interfaces(
     status varchar(50) not null,
     unique(device_id, name),
     unique(id, vlan_id),
-    foreign key (device_id) references devices(id),
-    foreign key (site_id) references sites(id),
-    foreign key (vlan_id) references vlans(id)
+    foreign key (device_id, site_id) references devices(id, site_id),
+    foreign key (vlan_id, site_id) references vlans(id, site_id)
 ) engine=InnoDB;
 
 create table prefixes(
@@ -57,9 +56,12 @@ create table ip_addresses(
     network_address int unsigned not null,
     prefix_length int unsigned not null,
     address int unsigned not null,
-    foreign key (interface_id) references interfaces(id),
-    foreign key (vlan_id) references vlans(id),
-    foreign key (network_address, prefix_length) references prefixes(network_address, prefix_length),
-    check (address >= network_address and address <= (network_address + (1 << (32 - prefix_length))))
+    foreign key (interface_id, vlan_id)
+    references interfaces(id, vlan_id),
+
+    foreign key (vlan_id, network_address, prefix_length)
+    references prefixes(vlan_id, network_address, prefix_length),
+
+    check (address >= network_address and address < network_address + (1 << (32 - prefix_length)))
 ) engine=InnoDB;
 
