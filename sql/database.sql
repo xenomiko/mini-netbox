@@ -4,19 +4,33 @@ use mini_netbox ;
 create table sites(
     id int primary key auto_increment,
     name varchar(100) not null unique,
-    city varchar(100) not null
+    slug varchar(50) not null unique,
+    unique (name,slug)
 ) engine=InnoDB;
 
 create table devices(
-    id int primary key auto_increment,
+    name varchar(100) primary key ,
     site_id int not null,
     hostname varchar(100) not null,
     device_type varchar(100) not null,
-    status varchar(50) not null,
+    status ENUM('active', 'offline', 'staged','failed') NOT NULL DEFAULT 'active',
+    primary_ip int not null,
+    device_role int not null,
     unique (site_id, hostname),
-    unique (id,site_id),
+    unique (name,site_id),
     foreign key (site_id) references sites(id)
 ) engine=InnoDB;
+
+create table Role(
+    name varchar(100) not null ,
+    slug varchar(50) not null check
+)
+
+create table manufacturer(
+    id int not null primary key,
+    name varchar(100) not null,
+    slug varchar(50) not null
+)
 
 create table vlans(
     id int primary key auto_increment,
