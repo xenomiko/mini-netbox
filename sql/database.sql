@@ -19,9 +19,13 @@ create table devices(
     unique (site_id, hostname),
     unique (name,site_id),
     foreign key (site_id) references sites(id)
+    foreign key (device_type) references device_type(id),
+    foreign key (primary_ip) references ip_addresse(id),
+    foreign key (device_role) references Role(id)
 ) engine=InnoDB;
 
 create table Role(
+    id int not null primary key,
     name varchar(100) not null ,
     slug varchar(50) not null check
 )
@@ -30,6 +34,14 @@ create table manufacturer(
     id int not null primary key,
     name varchar(100) not null,
     slug varchar(50) not null
+)
+
+device_type(
+    id int not null primary key,
+    manufacturer_id int not null,
+    model varchar(100) not null,
+    slug varchar(50) not null,
+    foreign key (manufacturer_id) references manufacturer(id)
 )
 
 create table vlans(
@@ -45,30 +57,16 @@ create table vlans(
 create table interfaces(
     id int primary key auto_increment,
     device_id int not null,
-    site_id int not null,
-    vlan_id int not null,
     name varchar(100) not null,
-    status varchar(50) not null,
+    status ENUM('active', 'offline') NOT NULL DEFAULT 'active',
     unique(device_id, name),
     unique(id, vlan_id),
-    foreign key (device_id, site_id) references devices(id, site_id),
-    foreign key (vlan_id, site_id) references vlans(id, site_id)
-) engine=InnoDB;
-
-create table prefixes(
-    vlan_id  int not null,
-    network_address int unsigned not null,
-    prefix_length int unsigned not null check(prefix_length <= 32),
-    primary key (vlan_id, network_address, prefix_length),
-    foreign key (vlan_id) references vlans(id)
+    foreign key (device_id) references devices(id),
 ) engine=InnoDB;
 
 create table ip_addresses(
     id int primary key auto_increment,
     interface_id int not null,
-    vlan_id int not null,
-    network_address int unsigned not null,
-    prefix_length int unsigned not null,
     address int unsigned not null,
     foreign key (interface_id, vlan_id)
     references interfaces(id, vlan_id),
@@ -79,3 +77,8 @@ create table ip_addresses(
     check (address >= network_address and address < network_address + (1 << (32 - prefix_length)))
 ) engine=InnoDB;
 
+create table platforms(
+    id int not null primary key,
+    name varchar(100) not null,
+    slug varchar(50) not null
+) engine=InnoDB;
