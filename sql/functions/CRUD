@@ -1,0 +1,118 @@
+
+-- SITES
+
+-- create_site
+INSERT INTO sites (name, slug)
+VALUES (%s, %s);
+
+-- get_site
+SELECT id, name, slug
+FROM sites
+WHERE id = %s;
+
+-- list_sites
+SELECT id, name, slug
+FROM sites
+ORDER BY id;
+
+-- update_site
+UPDATE sites
+SET name = %s,
+    slug = %s
+WHERE id = %s;
+
+-- delete_site
+DELETE FROM sites
+WHERE id = %s;
+
+-- ROLES
+
+-- create_role
+INSERT INTO roles (name, slug)
+VALUES (%s, %s);
+
+-- get_role
+SELECT id, name, slug
+FROM roles
+WHERE id = %s;
+
+-- list_roles
+SELECT id, name, slug
+FROM roles
+ORDER BY id;
+
+-- update_role
+UPDATE roles
+SET name = %s,
+    slug = %s
+WHERE id = %s;
+
+-- delete_role
+DELETE FROM roles
+WHERE id = %s;
+
+-- MANUFACTURERS
+
+-- create_manufacturer
+INSERT INTO manufacturers (name, slug)
+VALUES (%s, %s);
+
+-- get_manufacturer
+SELECT id, name, slug
+FROM manufacturers
+WHERE id = %s;
+
+-- list_manufacturers
+SELECT id, name, slug
+FROM manufacturers
+ORDER BY id;
+
+-- update_manufacturer
+UPDATE manufacturers
+SET name = %s,
+    slug = %s
+WHERE id = %s;
+
+-- delete_manufacturer
+DELETE FROM manufacturers
+WHERE id = %s;
+
+-- DEVICES
+
+-- create_device
+INSERT INTO devices (site_id, role_id, manufacturer_id, hostname, device_type, status)
+VALUES (%s, %s, %s, %s, %s, %s);
+
+-- get_device
+SELECT id, site_id, role_id, manufacturer_id, hostname, device_type, status, primary_ip_id
+FROM devices
+WHERE id = %s;
+
+-- list_devices
+SELECT id, site_id, role_id, manufacturer_id, hostname, device_type, status, primary_ip_id
+FROM devices
+ORDER BY id;
+
+-- update_device
+UPDATE devices
+SET role_id = %s,
+    manufacturer_id = %s,
+    hostname = %s,
+    device_type = %s,
+    status = %s
+WHERE id = %s;
+
+-- delete_device
+DELETE FROM devices
+WHERE id = %s;
+
+-- set_device_primary_ip
+-- Parameters: IP id, device id. Only assigns an IP belonging to the device.
+UPDATE devices AS d
+JOIN interfaces AS i ON i.device_id = d.id
+JOIN ip_addresses AS ip ON ip.interface_id = i.id
+SET d.primary_ip_id = ip.id
+WHERE ip.id = %s AND d.id = %s;
+
+-- clear_device_primary_ip
+UPDATE devices SET primary_ip_id = NULL WHERE id = %s;
