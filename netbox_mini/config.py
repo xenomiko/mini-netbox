@@ -14,7 +14,7 @@ class DbConfig:
     name: str
 
 
-def loadconfig() -> DbConfig:
+def load_config() -> DbConfig:
     required_env_vars = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]
     missing_vars = []
     for var in required_env_vars:
