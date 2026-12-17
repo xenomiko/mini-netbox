@@ -1,0 +1,14 @@
+[project]
+name = "netbox-mini"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pymysql[rsa]",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["netbox_mini", "netbox_mini.models", "netbox_mini.repositories"]
