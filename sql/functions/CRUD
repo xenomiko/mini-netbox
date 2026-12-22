@@ -116,3 +116,221 @@ WHERE ip.id = %s AND d.id = %s;
 
 -- clear_device_primary_ip
 UPDATE devices SET primary_ip_id = NULL WHERE id = %s;
+
+
+
+-- VLANs
+
+-- create_vlan
+INSERT INTO vlans (site_id, tag, name)
+VALUES (%s, %s, %s);
+
+-- get_vlan
+SELECT v.id, v.site_id, s.name AS site_name, v.tag, v.name
+FROM vlans v
+JOIN sites s ON v.site_id = s.id
+WHERE v.id = %s;
+
+-- list_vlans
+SELECT v.id, v.site_id, s.name AS site_name, v.tag, v.name
+FROM vlans v
+JOIN sites s ON v.site_id = s.id
+ORDER BY v.site_id, v.tag;
+
+-- update_vlan
+UPDATE vlans
+SET site_id = %s,
+    tag = %s,
+    name = %s
+WHERE id = %s;
+
+-- delete_vlan
+DELETE FROM vlans
+WHERE id = %s;
+
+
+
+-- INTERFACES
+
+-- create_interface
+INSERT INTO interfaces (device_id, site_id, vlan_id, name, status)
+VALUES (%s, %s, %s, %s, %s);
+
+-- get_interface
+SELECT i.id, i.device_id, d.hostname,
+       i.site_id, s.name AS site_name,
+       i.vlan_id, v.tag AS vlan_tag,
+       i.name, i.status
+FROM interfaces i
+JOIN devices d ON i.device_id = d.id
+JOIN sites s ON i.site_id = s.id
+JOIN vlans v ON i.vlan_id = v.id
+WHERE i.id = %s;
+
+-- list_interfaces
+SELECT i.id, i.device_id, d.hostname,
+       i.site_id, s.name AS site_name,
+       i.vlan_id, v.tag AS vlan_tag,
+       i.name, i.status
+FROM interfaces i
+JOIN devices d ON i.device_id = d.id
+JOIN sites s ON i.site_id = s.id
+JOIN vlans v ON i.vlan_id = v.id
+ORDER BY i.device_id, i.id;
+
+-- update_interface
+UPDATE interfaces
+SET device_id = %s,
+    site_id = %s,
+    vlan_id = %s,
+    name = %s,
+    status = %s
+WHERE id = %s;
+
+-- delete_interface
+DELETE FROM interfaces
+WHERE id = %s;
+
+
+
+-- PREFIXES
+
+-- create_prefix
+INSERT INTO prefixes (vlan_id, network_address, prefix_length)
+VALUES (%s, INET_ATON(%s), %s);
+
+-- get_prefix
+SELECT vlan_id,
+       INET_NTOA(network_address) AS network_address,
+       prefix_length
+FROM prefixes
+WHERE vlan_id = %s
+  AND network_address = INET_ATON(%s)
+  AND prefix_length = %s;
+
+-- list_prefixes
+SELECT p.vlan_id, v.tag AS vlan_tag, v.name AS vlan_name,
+       INET_NTOA(p.network_address) AS network_address,
+       p.prefix_length
+FROM prefixes p
+JOIN vlans v ON p.vlan_id = v.id
+ORDER BY p.vlan_id, p.network_address;
+
+-- update_prefix
+UPDATE prefixes
+SET vlan_id = %s,
+    network_address = INET_ATON(%s),
+    prefix_length = %s
+WHERE vlan_id = %s
+  AND network_address = INET_ATON(%s)
+  AND prefix_length = %s;
+
+-- delete_prefix
+DELETE FROM prefixes
+WHERE vlan_id = %s
+  AND network_address = INET_ATON(%s)
+  AND prefix_length = %s;
+
+
+
+-- IP ADDRESSES
+
+-- create_ip_address
+INSERT INTO ip_addresses (
+    interface_id, vlan_id, network_address,
+    prefix_length, address
+)
+VALUES (%s, %s, INET_ATON(%s), %s, INET_ATON(%s));
+
+-- get_ip_address
+SELECT ip.id, ip.interface_id,
+       i.name AS interface_name,
+       ip.vlan_id, v.tag AS vlan_tag,
+       INET_NTOA(ip.network_address) AS network_address,
+       ip.prefix_length,
+       INET_NTOA(ip.address) AS address
+FROM ip_addresses ip
+JOIN interfaces i ON ip.interface_id = i.id
+JOIN vlans v ON ip.vlan_id = v.id
+WHERE ip.id = %s;
+
+-- list_ip_addresses
+SELECT ip.id, ip.interface_id,
+       i.name AS interface_name,
+       d.hostname,
+       ip.vlan_id, v.tag AS vlan_tag,
+       INET_NTOA(ip.network_address) AS network_address,
+       ip.prefix_length,
+       INET_NTOA(ip.address) AS address
+FROM ip_addresses ip
+JOIN interfaces i ON ip.interface_id = i.id
+JOIN devices d ON i.device_id = d.id
+JOIN vlans v ON ip.vlan_id = v.id
+ORDER BY ip.vlan_id, ip.address;
+
+-- update_ip_address
+UPDATE ip_addresses
+SET interface_id = %s,
+    vlan_id = %s,
+    network_address = INET_ATON(%s),
+    prefix_length = %s,
+    address = INET_ATON(%s)
+WHERE id = %s;
+
+-- delete_ip_address
+DELETE FROM ip_addresses
+WHERE id = %s;
+
+
+-- LINKS
+
+-- create_link
+INSERT INTO links (interface_a_id, interface_b_id, status)
+VALUES (
+    LEAST(%s, %s),
+    GREATEST(%s, %s),
+    %s
+);
+
+-- get_link
+SELECT l.id,
+       l.interface_a_id,
+       ia.name AS interface_a_name,
+       da.hostname AS device_a,
+       l.interface_b_id,
+       ib.name AS interface_b_name,
+       db.hostname AS device_b,
+       l.status
+FROM links l
+JOIN interfaces ia ON l.interface_a_id = ia.id
+JOIN devices da ON ia.device_id = da.id
+JOIN interfaces ib ON l.interface_b_id = ib.id
+JOIN devices db ON ib.device_id = db.id
+WHERE l.id = %s;
+
+-- list_links
+SELECT l.id,
+       l.interface_a_id,
+       ia.name AS interface_a_name,
+       da.hostname AS device_a,
+       l.interface_b_id,
+       ib.name AS interface_b_name,
+       db.hostname AS device_b,
+       l.status
+FROM links l
+JOIN interfaces ia ON l.interface_a_id = ia.id
+JOIN devices da ON ia.device_id = da.id
+JOIN interfaces ib ON l.interface_b_id = ib.id
+JOIN devices db ON ib.device_id = db.id
+ORDER BY l.id;
+
+-- update_link
+UPDATE links
+SET interface_a_id = LEAST(%s, %s),
+    interface_b_id = GREATEST(%s, %s),
+    status = %s
+WHERE id = %s;
+
+-- delete_link
+DELETE FROM links
+WHERE id = %s;
