@@ -334,3 +334,12 @@ WHERE id = %s;
 -- delete_link
 DELETE FROM links
 WHERE id = %s;
+
+
+-- REPORTS
+
+-- report_devices
+SELECT * FROM v_devices ORDER BY id;
+
+-- report_links
+SELECT * FROM v_links ORDER BY id;
