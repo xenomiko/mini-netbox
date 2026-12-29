@@ -1,3 +1,4 @@
+from netbox_mini.models.entities import Vlan
 from netbox_mini.queries import get_query
 
 
@@ -10,13 +11,14 @@ def create_vlan(conn, site_id, tag, name):
 def get_vlan(conn, vlan_id):
     with conn.cursor() as cur:
         cur.execute(get_query("get_vlan"), (vlan_id,))
-        return cur.fetchone()
+        row = cur.fetchone()
+        return Vlan(**row) if row else None
 
 
 def list_vlans(conn):
     with conn.cursor() as cur:
         cur.execute(get_query("list_vlans"))
-        return cur.fetchall()
+        return [Vlan(**row) for row in cur.fetchall()]
 
 
 def update_vlan(conn, vlan_id, site_id, tag, name):

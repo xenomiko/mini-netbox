@@ -1,3 +1,4 @@
+from netbox_mini.models.entities import Link
 from netbox_mini.queries import get_query
 
 
@@ -13,13 +14,14 @@ def create_link(conn, interface_a, interface_b, status="connected"):
 def get_link(conn, link_id):
     with conn.cursor() as cur:
         cur.execute(get_query("get_link"), (link_id,))
-        return cur.fetchone()
+        row = cur.fetchone()
+        return Link(**row) if row else None
 
 
 def list_links(conn):
     with conn.cursor() as cur:
         cur.execute(get_query("list_links"))
-        return cur.fetchall()
+        return [Link(**row) for row in cur.fetchall()]
 
 
 def update_link(conn, link_id, interface_a, interface_b, status):

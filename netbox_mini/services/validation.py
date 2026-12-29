@@ -17,5 +17,5 @@ def validate(conn, function_name, args):
     if function_name in ("create_link", "update_link"):
         a = interfaces.get_interface(conn, args["interface_a"])
         b = interfaces.get_interface(conn, args["interface_b"])
-        if a and b and a["device_id"] == b["device_id"]:
+        if a and b and a.device_id == b.device_id:
             raise ValueError("Cannot link two interfaces on the same device")

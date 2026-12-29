@@ -1,3 +1,4 @@
+from netbox_mini.models.entities import IpAddress
 from netbox_mini.queries import get_query
 
 
@@ -15,13 +16,14 @@ def create_ip_address(
 def get_ip_address(conn, ip_id):
     with conn.cursor() as cur:
         cur.execute(get_query("get_ip_address"), (ip_id,))
-        return cur.fetchone()
+        row = cur.fetchone()
+        return IpAddress(**row) if row else None
 
 
 def list_ip_addresses(conn):
     with conn.cursor() as cur:
         cur.execute(get_query("list_ip_addresses"))
-        return cur.fetchall()
+        return [IpAddress(**row) for row in cur.fetchall()]
 
 
 def update_ip_address(

@@ -1,3 +1,4 @@
+from netbox_mini.models.entities import Device
 from netbox_mini.queries import get_query
 
 
@@ -15,13 +16,14 @@ def create_device(
 def get_device(conn, device_id):
     with conn.cursor() as cur:
         cur.execute(get_query("get_device"), (device_id,))
-        return cur.fetchone()
+        row = cur.fetchone()
+        return Device(**row) if row else None
 
 
 def list_devices(conn):
     with conn.cursor() as cur:
         cur.execute(get_query("list_devices"))
-        return cur.fetchall()
+        return [Device(**row) for row in cur.fetchall()]
 
 
 def update_device(
