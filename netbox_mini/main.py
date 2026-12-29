@@ -1,4 +1,5 @@
 import inspect
+from dataclasses import asdict, is_dataclass
 
 import pymysql
 
@@ -15,6 +16,7 @@ from netbox_mini.repositories import (
     sites,
     vlans,
 )
+from netbox_mini.services import provisioning
 from netbox_mini.services.errors import explain
 from netbox_mini.services.validation import validate
 
@@ -31,23 +33,54 @@ TABLES = {
     "report": reports,
 }
 
+CHOICES = {
+    "site_id": (sites.list_sites, lambda s: s.name),
+    "role_id": (roles.list_roles, lambda r: r.name),
+    "manufacturer_id": (manufacturers.list_manufacturers, lambda m: m.name),
+    "device_id": (devices.list_devices, lambda d: d.hostname),
+    "vlan_id": (vlans.list_vlans, lambda v: f"{v.name} (tag {v.tag}, {v.site_name})"),
+    "interface_id": (interfaces.list_interfaces, lambda i: f"{i.hostname} {i.name}"),
+    "ip_id": (
+        ip_addresses.list_ip_addresses,
+        lambda ip: f"{ip.address} ({ip.hostname})",
+    ),
+    "link_id": (
+        links.list_links,
+        lambda l: f"{l.device_a} {l.interface_a_name} <-> "
+        f"{l.device_b} {l.interface_b_name}",
+    ),
+}
+CHOICES["interface_a"] = CHOICES["interface_b"] = CHOICES["interface_id"]
+
 
 def find_function(command):
     table, action = command.split()
     module = TABLES[table]
-    if command == "prefix update":  # takes two keys, not supported here
+    if command == "prefix update":
         raise ValueError(command)
+    if command == "device provision":
+        return provisioning.create_device_with_interfaces
     if table == "device" and action.endswith("_primary_ip"):
         return getattr(devices, action)
     if action == "list":
-        table = module.__name__.split(".")[-1]  # plural, e.g. "sites"
+        table = module.__name__.split(".")[-1]
     return getattr(module, f"{action}_{table}")
+
+
+def show_choices(name):
+    if name not in CHOICES:
+        return
+    list_function, label = CHOICES[name]
+    with transaction() as conn:
+        for item in list_function(conn):
+            print(f"  {item.id}: {label(item)}")
 
 
 def ask_arguments(function):
     arguments = {}
     parameters = list(inspect.signature(function).parameters.values())
-    for p in parameters[1:]:  # skip conn
+    for p in parameters[1:]:
+        show_choices(p.name)
         value = input(f"{p.name}: ").strip()
         if value:
             numeric = p.name.endswith("_id") or p.name in (
@@ -63,6 +96,11 @@ def ask_arguments(function):
 
 
 def show(result):
+    if isinstance(result, list):
+        result = [asdict(r) if is_dataclass(r) else r for r in result]
+    elif is_dataclass(result):
+        result = asdict(result)
+
     if result is True:
         print("Done")
     elif result is False:
