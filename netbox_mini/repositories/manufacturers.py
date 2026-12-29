@@ -1,3 +1,4 @@
+from netbox_mini.models.entities import Manufacturer
 from netbox_mini.queries import get_query
 
 
@@ -10,13 +11,14 @@ def create_manufacturer(conn, name, slug):
 def get_manufacturer(conn, manufacturer_id):
     with conn.cursor() as cur:
         cur.execute(get_query("get_manufacturer"), (manufacturer_id,))
-        return cur.fetchone()
+        row = cur.fetchone()
+        return Manufacturer(**row) if row else None
 
 
 def list_manufacturers(conn):
     with conn.cursor() as cur:
         cur.execute(get_query("list_manufacturers"))
-        return cur.fetchall()
+        return [Manufacturer(**row) for row in cur.fetchall()]
 
 
 def update_manufacturer(conn, manufacturer_id, name, slug):
