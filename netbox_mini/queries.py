@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-SQL_FILE = Path(__file__).parent.parent / "sql" / "functions" / "CRUD"
+SQL_FILE = Path(__file__).parent.parent / "sql" / "queries" / "CRUD"
 
 
 def load_queries():
