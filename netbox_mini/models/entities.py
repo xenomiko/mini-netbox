@@ -61,8 +61,8 @@ class Prefix:
     vlan_id: int
     network_address: str
     prefix_length: int
-    vlan_tag: int | None = None  # only in list
-    vlan_name: str | None = None  # only in list
+    vlan_tag: int | None = None
+    vlan_name: str | None = None
 
 
 @dataclass
@@ -75,7 +75,7 @@ class IpAddress:
     network_address: str
     prefix_length: int
     address: str
-    hostname: str | None = None  # only in list
+    hostname: str | None = None
 
 
 @dataclass
